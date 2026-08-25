@@ -1,0 +1,322 @@
+﻿:root {
+  --panel: rgba(250, 250, 248, 0.94);
+  --ink: #23272b;
+  --muted: #6b7075;
+  --hair: #cfcabe;
+  --accent: #a6512e;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: #dfe4e8;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.app { position: fixed; inset: 0; }
+canvas { display: block; touch-action: none; }
+
+/* ---------------------------------------------------------------- panel --- */
+.panel {
+  position: absolute; top: 12px; left: 12px; width: 262px;
+  max-height: calc(100% - 92px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(30, 28, 22, 0.18);
+  padding: 10px 12px; font: 13px "Consolas", "SF Mono", monospace;
+  backdrop-filter: blur(4px);
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb { background: #cfcabe; border-radius: 4px; }
+
+.ptitle { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; margin-bottom: 6px; }
+.sect { border-top: 1px solid #e0dbcf; margin-top: 8px; padding-top: 7px; }
+.shead {
+  font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #8a8477; margin-bottom: 5px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0; align-items: center; }
+
+.btn {
+  font: inherit; font-size: 12px; padding: 4px 9px;
+  border: 1px solid #b9b2a2; border-radius: 6px;
+  background: #f4f2ec; color: var(--ink); cursor: pointer;
+}
+.btn:hover { background: #eae6da; }
+.btn.on { background: var(--ink); color: #f4f2ec; border-color: var(--ink); }
+.btn.warn { border-color: #b0492f; color: #b0492f; }
+
+select {
+  font: inherit; font-size: 12px; padding: 4px 6px; width: 100%;
+  border: 1px solid #b9b2a2; border-radius: 6px; background: #fff;
+}
+.row select { width: auto; flex: 1; }
+
+label.slider { display: block; margin: 7px 0 4px; }
+label.slider span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+label.slider input { width: 100%; }
+
+.blurb { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 5px; }
+.swatches { display: flex; gap: 4px; margin-top: 6px; }
+.swatches i {
+  width: 22px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15);
+}
+
+.selbox { border-top: 1px solid #e0dbcf; margin-top: 8px; padding-top: 7px; }
+.lab { font-size: 11.5px; color: var(--muted); }
+.row.dims label { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+.row.dims input {
+  width: 50px; font: inherit; font-size: 12px; padding: 2px 4px;
+  border: 1px solid #b9b2a2; border-radius: 4px; background: #fff;
+}
+
+/* -------------------------------------------------------------- minimap --- */
+.mapbox {
+  position: absolute; top: 12px; right: 12px; padding: 8px;
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(30, 28, 22, 0.18);
+}
+.mapbox canvas { display: block; border-radius: 4px; }
+.maplabel {
+  font: 10.5px "Consolas", monospace; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #8a8477; margin-top: 5px; text-align: center;
+}
+
+/* ------------------------------------------------------------- readouts --- */
+.readout {
+  position: absolute; left: 12px; bottom: 12px; max-width: 460px;
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 10px;
+  padding: 8px 12px; font: 13px "Consolas", monospace;
+  box-shadow: 0 4px 18px rgba(30, 28, 22, 0.18);
+}
+.readout .hint { color: var(--muted); font-size: 11px; }
+.readout .clr { color: #b0492f; font-weight: 600; }
+.readout .msr { color: #33608c; }
+
+.walkhelp {
+  position: absolute; right: 12px; bottom: 12px;
+  background: rgba(35, 39, 43, 0.86); color: #eee;
+  padding: 7px 12px; border-radius: 8px; font: 12px "Consolas", monospace;
+}
+.walkhelp b { color: #fff; }
+
+.crosshair {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+  margin: -3px 0 0 -3px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------- room labels --- */
+.room-tag {
+  background: rgba(35, 39, 43, 0.84); color: #f3f1ea;
+  padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  font: 12px "Consolas", monospace; text-align: center; pointer-events: none;
+}
+.room-tag b { display: block; font-size: 12.5px; }
+.room-tag span { font-size: 10.5px; opacity: 0.75; }
+
+/* ---------------------------------------------------- review comments --- */
+.comment-pin {
+  display: flex; align-items: center; gap: 6px; max-width: 240px;
+  background: rgba(215, 38, 61, 0.94); color: #fff; padding: 3px 6px;
+  border-radius: 5px; font: 11px "Consolas", monospace; pointer-events: auto;
+}
+.comment-pin b { background: #fff; color: #d7263d; border-radius: 3px; padding: 0 4px; }
+.comment-pin span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-pin button {
+  border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 14px; padding: 0 2px;
+}
+.commentlist { list-style: none; margin: 6px 0 0; padding: 0; }
+.commentlist li {
+  display: flex; gap: 5px; align-items: baseline; padding: 4px 0;
+  border-top: 1px solid #e6e1d5; font-size: 11.5px;
+}
+.cnum { background: #d7263d; color: #fff; border-radius: 3px; padding: 0 4px; font-size: 10px; }
+.cwhere { color: #8a8477; white-space: nowrap; }
+.ctext { flex: 1; }
+.cdel { border: 0; background: transparent; color: #b0492f; cursor: pointer; font-size: 14px; }
+.cdone { border: 0; background: transparent; color: #2f7a45; cursor: pointer; font-size: 13px; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .panel { width: 214px; }
+  .mapbox { display: none; }
+}
+
+
+/* ------------------------------------------------------- plans side panel --- */
+.planspanel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 44%; min-width: 380px;
+  background: #fff; border-left: 1px solid var(--hair); display: flex;
+  flex-direction: column; box-shadow: -6px 0 24px rgba(30, 28, 22, 0.18); z-index: 40;
+}
+.planshead {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  border-bottom: 1px solid var(--hair); background: var(--panel);
+  font: 12px "Consolas", monospace;
+}
+.planshead span { font-weight: 700; flex: 1; }
+.planshead a { color: #33608c; text-decoration: none; font-size: 11.5px; }
+.planshead button {
+  border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--muted);
+}
+.planspanel iframe { flex: 1; width: 100%; border: 0; }
+
+/* ------------------------------------------------------ enhancement badge --- */
+.enhbadge {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; z-index: 46;
+  background: #7c5a1e; color: #fff; border-radius: 999px;
+  padding: 3px; font: 11.5px "Consolas", monospace;
+  box-shadow: 0 4px 14px rgba(30, 28, 22, 0.28);
+}
+.enhbadge button {
+  border: 0; background: transparent; color: #fff; cursor: pointer;
+  border-radius: 999px; padding: 4px 9px; font: inherit;
+}
+.enhbadge button:hover { background: rgba(255, 255, 255, 0.2); }
+.enhbadge b { display: inline-grid; place-items: center; min-width: 16px; height: 16px; margin-left: 3px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 10px; }
+.enhbadge .enhclear { font-size: 16px; line-height: 1; padding: 2px 6px; }
+
+/* ------------------------------------------------- enhancements side panel --- */
+.enhpanel {
+  position: absolute; top: 12px; right: 12px; width: 330px; max-height: calc(100% - 24px);
+  overflow-y: auto; background: var(--panel); border: 1px solid var(--hair);
+  border-radius: 8px; box-shadow: 0 8px 28px rgba(30, 28, 22, 0.2);
+  z-index: 45; padding: 10px 12px 14px;
+}
+.enhhead {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  font: 700 12px "Consolas", monospace; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.enhhead span { flex: 1; }
+.enhhead button {
+  border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--muted);
+}
+.enhintro { margin: 0 0 10px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.enhcard {
+  border: 1px solid var(--hair); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+  background: #fff; transition: border-color 0.15s, background 0.15s;
+}
+.enhcard.on { border-color: #7c9a5e; background: #f5f9f0; }
+.enhrow { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.enhrow b { flex: 1; font-size: 12.5px; }
+.enhrow input { accent-color: #6f8f4a; width: 15px; height: 15px; cursor: pointer; }
+.enhfloor {
+  font: 10px "Consolas", monospace; color: var(--muted); border: 1px solid var(--hair);
+  border-radius: 3px; padding: 1px 5px; font-style: normal;
+}
+.enhwhat { margin-top: 6px; font-size: 11.5px; line-height: 1.5; }
+.enhwhy { margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.enhgoto {
+  margin-top: 8px; border: 1px solid var(--hair); background: #fff; border-radius: 4px;
+  padding: 4px 8px; font-size: 11px; cursor: pointer;
+}
+.enhgoto:hover { background: var(--panel); }
+
+/* ------------------------------------------------------------- room focus --- */
+.roomfocus {
+  position: absolute; top: 12px; right: 12px; width: 246px; z-index: 45;
+  padding: 12px; border: 1px solid var(--hair); border-radius: 10px;
+  background: rgba(253, 251, 245, .96); box-shadow: 0 8px 28px rgba(30, 28, 22, .18);
+}
+.roomfocus-topline { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font: 10px "Consolas", monospace; letter-spacing: .1em; }
+.roomfocus-topline button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 19px; line-height: 1; }
+.roomfocus h2 { margin: 7px 0 5px; font-size: 16px; font-weight: 650; }
+.roomfocus-meta { display: flex; gap: 8px; color: var(--muted); font: 11px "Consolas", monospace; }
+.roomfocus-meta span + span { padding-left: 8px; border-left: 1px solid var(--hair); }
+.roomfocus-actions { display: flex; gap: 5px; margin-top: 11px; }
+.roomfocus-actions button { border: 1px solid var(--hair); border-radius: 5px; background: #fff; padding: 4px 7px; cursor: pointer; font-size: 11px; }
+.roomfocus-actions button:hover { background: var(--panel); }
+.roomfocus p { margin: 9px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+
+/* ------------------------------------------------------------- compass --- */
+.compass {
+  position: absolute; right: 14px; top: 172px; z-index: 44;
+  width: 62px; height: 62px; border-radius: 50%;
+  background: var(--panel); border: 1px solid var(--hair);
+  box-shadow: 0 4px 14px rgba(30, 28, 22, 0.18);
+  display: flex; align-items: center; justify-content: center;
+}
+.compass-dial { line-height: 0; will-change: transform; }
+.c-ring { fill: #fff; stroke: var(--hair); stroke-width: 3; }
+.c-tick { stroke: #8a8477; stroke-width: 5; stroke-linecap: round; }
+.c-tick.minor { stroke: #c3bcae; stroke-width: 3; }
+.c-north { fill: #b4442e; }
+.c-northlight { fill: #d4735c; }
+.c-south { fill: #6f6a60; }
+.c-southlight { fill: #9a948a; }
+.c-hub { fill: #3a3d40; }
+.c-n {
+  fill: #b4442e; font: 700 15px "Consolas", monospace;
+  text-anchor: middle; dominant-baseline: middle;
+}
+
+/* ---- guided tour overlay -------------------------------------------------
+   Sits over the canvas during a recording, so it must be legible on both a
+   bright noon exterior and a dark interior: hence the scrim behind the text
+   rather than a plain drop shadow. */
+.tour-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+}
+.tour-cap {
+  position: relative; z-index: 2;
+  margin-bottom: 30px; padding: 9px 20px;
+  font: 500 17px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.15px; color: #fdfcf8;
+  background: rgba(24, 22, 19, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  backdrop-filter: blur(7px);
+  animation: tour-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tour-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+.tour-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.16); }
+.tour-bar i { display: block; height: 100%; background: #e8dcc4; }
+.tour-count {
+  margin: auto; text-align: center; color: #fdfcf8;
+  background: rgba(24, 22, 19, 0.6); border-radius: 18px; padding: 22px 34px;
+  backdrop-filter: blur(7px);
+}
+.tour-count b { display: block; font: 600 58px/1 ui-sans-serif, system-ui, sans-serif; }
+.tour-count span { font: 400 13px/1 ui-sans-serif, system-ui, sans-serif; opacity: 0.8; }
+.tour-saved {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 41;
+  background: #23211d; color: #f4f2ec; padding: 9px 16px; border-radius: 8px;
+  font: 500 13px ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Tour launcher — bottom right, and gone the instant the tour starts so it
+   never lands in a recording. */
+.tour-launch { position: fixed; right: 14px; bottom: 14px; z-index: 42; display: flex; gap: 6px; }
+.tour-launch button {
+  font: 500 12px ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 12px; border-radius: 7px; cursor: pointer;
+  color: #f4f2ec; background: #23211d; border: 1px solid #3a3630;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+}
+.tour-launch button:hover { background: #322e28; }
+
+/* Scene-change dip. Sits over the canvas but under the caption, so a cut
+   happens behind darkness rather than in front of the viewer. */
+.tour-dip { position: fixed; inset: 0; background: #14120f; pointer-events: none; }
+
+.measure-tag {
+  font: 600 13px ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
+  color: #fff; background: #c2542f; padding: 4px 10px; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+
+/* Wordmark. Quiet on purpose: it should be findable in a shared clip without
+   being the thing you look at. */
+.ptitle { display: flex; align-items: baseline; gap: 6px; }
+.pmark { font-weight: 400; font-size: 11px; color: #a8a294; letter-spacing: 0; }
+.tour-mark {
+  position: fixed; top: 16px; right: 20px; z-index: 2;
+  font: 600 13px ui-sans-serif, system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.45); letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wall-detect</title>
+<body style="font:12px Consolas,monospace">
+<pre id="out">working…</pre>
+<script>
+/* Measures the architectural drawing instead of eyeballing it.
+   Loads a plan sheet, thresholds it, and reports every long straight dark run —
+   i.e. every wall line — in image pixels.  Run headless and read #out. */
+const SRC = new URLSearchParams(location.search).get('src') || '../plans/2026_08_04_Floor%20Plans_pages-to-jpg-0002.jpg';
+
+const img = new Image();
+img.onload = () => {
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, W, H).data;
+
+  // dark mask
+  const dark = new Uint8Array(W * H);
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    dark[p] = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) < 140 ? 1 : 0;
+  }
+
+  const MINLEN = Math.round(H * 0.02);   // ignore short ticks and text
+  const GAP = 6;                          // bridge small breaks (hatching, doors)
+
+  const verts = [];
+  for (let x = 0; x < W; x++) {
+    let run = 0, gap = 0, start = -1;
+    for (let y = 0; y < H; y++) {
+      if (dark[y * W + x]) {
+        if (start < 0) start = y;
+        run += 1 + gap; gap = 0;
+      } else if (start >= 0) {
+        gap++;
+        if (gap > GAP) {
+          if (run >= MINLEN) verts.push([x, start, y - gap, run]);
+          start = -1; run = 0; gap = 0;
+        }
+      }
+    }
+    if (start >= 0 && run >= MINLEN) verts.push([x, start, H - 1, run]);
+  }
+
+  const hors = [];
+  for (let y = 0; y < H; y++) {
+    let run = 0, gap = 0, start = -1;
+    for (let x = 0; x < W; x++) {
+      if (dark[y * W + x]) {
+        if (start < 0) start = x;
+        run += 1 + gap; gap = 0;
+      } else if (start >= 0) {
+        gap++;
+        if (gap > GAP) {
+          if (run >= MINLEN) hors.push([y, start, x - gap, run]);
+          start = -1; run = 0; gap = 0;
+        }
+      }
+    }
+    if (start >= 0 && run >= MINLEN) hors.push([y, start, W - 1, run]);
+  }
+
+  // cluster adjacent columns/rows into single lines
+  const cluster = (list) => {
+    list.sort((a, b) => a[0] - b[0]);
+    const out = [];
+    let cur = null;
+    for (const s of list) {
+      if (cur && s[0] - cur.last <= 3) {
+        cur.last = s[0];
+        cur.n++;
+        cur.a = Math.min(cur.a, s[1]);
+        cur.b = Math.max(cur.b, s[2]);
+        cur.len = Math.max(cur.len, s[3]);
+      } else {
+        if (cur) out.push(cur);
+        cur = { first: s[0], last: s[0], n: 1, a: s[1], b: s[2], len: s[3] };
+      }
+    }
+    if (cur) out.push(cur);
+    return out
+      .map((o) => ({ pos: (o.first + o.last) / 2, thick: o.last - o.first + 1, a: o.a, b: o.b, len: o.len }))
+      .filter((o) => o.len >= MINLEN)
+      .sort((p, q) => q.len - p.len);
+  };
+
+  const V = cluster(verts);
+  const Hh = cluster(hors);
+
+  const fmt = (arr, label) =>
+    `${label} (${arr.length})\n` +
+    arr.slice(0, 90)
+      .map((o) => `  pos=${o.pos.toFixed(0)} thick=${o.thick} span=${o.a}..${o.b} len=${o.len}`)
+      .join('\n');
+
+  document.getElementById('out').textContent =
+    `image ${W}x${H}\n\n` + fmt(V, 'VERTICAL LINES') + '\n\n' + fmt(Hh, 'HORIZONTAL LINES');
+  document.title = 'DONE';
+};
+img.onerror = (e) => {
+  document.getElementById('out').textContent = 'FAILED TO LOAD ' + SRC;
+  document.title = 'ERR';
+};
+img.src = SRC;
+</script>
+</body>

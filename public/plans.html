@@ -1,0 +1,595 @@
+<title>Layout Reconstruction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --paper:#F7F6F1; --panel:#FFFFFF; --ink:#23272B; --muted:#6B7075;
+  --hair:#D8D6CE; --wet:#DCE8EE; --outdoor:#E9EDDD; --core:#EBE2D3;
+  --store:#F0EBE0; --plain:#F3F2EC; --roomfill:#FBFAF6;
+  --blue:#33608C; --flag:#A6512E; --flagbg:#F4E7DF;
+  --void:#8E8A80;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15181B; --panel:#1D2125; --ink:#DADDE0; --muted:#9AA0A6;
+    --hair:#3A4046; --wet:#22333E; --outdoor:#242B1E; --core:#332C22;
+    --store:#2C2A24; --plain:#23262A; --roomfill:#1F2327;
+    --blue:#7FA8D0; --flag:#D0885F; --flagbg:#332218;
+    --void:#787268;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15181B; --panel:#1D2125; --ink:#DADDE0; --muted:#9AA0A6;
+  --hair:#3A4046; --wet:#22333E; --outdoor:#242B1E; --core:#332C22;
+  --store:#2C2A24; --plain:#23262A; --roomfill:#1F2327;
+  --blue:#7FA8D0; --flag:#D0885F; --flagbg:#332218;
+  --void:#787268;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Source Sans 3",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:1160px;margin:0 auto;padding:32px 20px 80px}
+header.page{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:8px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--flag);margin-bottom:6px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(28px,4.5vw,44px);
+  margin:0 0 6px;text-wrap:balance;line-height:1.05}
+.meta{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:26px;margin:56px 0 4px}
+h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:18px;margin:28px 0 8px}
+.lvl{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);margin:0 0 14px}
+p{max-width:72ch}
+.note{color:var(--muted);font-size:14.5px;max-width:80ch}
+.legend{display:flex;flex-wrap:wrap;gap:14px 22px;margin:22px 0 4px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:26px;height:13px;display:inline-block;border:1px solid var(--hair)}
+.plan-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--hair);
+  border-radius:4px;padding:10px 6px;margin:14px 0 10px}
+.plan-wrap svg{display:block;min-width:980px;width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);padding:2px 6px 6px}
+table{border-collapse:collapse;width:100%;max-width:760px;font-size:14.5px;margin:10px 0 6px}
+th{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;
+  text-transform:uppercase;text-align:left;color:var(--muted);
+  border-bottom:1.5px solid var(--ink);padding:6px 14px 6px 2px}
+td{border-bottom:1px solid var(--hair);padding:5px 14px 5px 2px}
+td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.assume{counter-reset:it;list-style:none;padding-left:0;max-width:86ch}
+ol.assume li{counter-increment:it;position:relative;padding:9px 12px 9px 58px;
+  border-bottom:1px solid var(--hair)}
+ol.assume li::before{content:"Q" counter(it);position:absolute;left:0;top:9px;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:500;color:var(--flag);
+  background:var(--flagbg);padding:2px 7px;border-radius:3px}
+ol.assume b{font-weight:600}
+ul.resolved{max-width:86ch;padding-left:20px;color:var(--muted);font-size:14.5px}
+ul.resolved li{margin:4px 0}
+.q{color:var(--flag);font-weight:600}
+kbd.dim{font-family:"IBM Plex Mono",monospace;font-size:.92em;background:var(--plain);
+  padding:0 5px;border-radius:3px;border:1px solid var(--hair);white-space:nowrap}
+.svgroot text{font-family:"IBM Plex Mono",monospace;fill:var(--ink)}
+.rname{font-size:12.5px;font-weight:500}
+.rdim{font-size:10.5px;fill:var(--muted)}
+.rarea{font-size:10px;fill:var(--muted)}
+.gl{font-size:11px;fill:var(--muted)}
+.ann{font-size:10.5px;fill:var(--flag)}
+.lvltxt{font-size:11px;fill:var(--muted);font-style:italic}
+.wall{stroke:var(--ink);fill:none}
+.parapet{stroke:var(--ink);fill:none;stroke-width:3}
+.lowroof{stroke:var(--muted);stroke-width:1.2;fill:none}
+.gridline{stroke:var(--hair);stroke-width:.7;stroke-dasharray:6 6}
+.col{fill:var(--ink)}
+.door{stroke:var(--ink);fill:none;stroke-width:1.4}
+.doorarc{stroke:var(--muted);fill:none;stroke-width:.9;stroke-dasharray:3 3}
+.win{stroke:var(--blue);stroke-width:1.6;fill:none}
+.winfill{fill:var(--panel)}
+.slide{stroke:var(--blue);stroke-width:2.2;fill:none}
+.openedge{stroke:var(--muted);stroke-width:1;stroke-dasharray:8 5;fill:none}
+.dashproj{stroke:var(--flag);stroke-width:1.1;stroke-dasharray:7 4;fill:none}
+.tread{stroke:var(--muted);stroke-width:.8;fill:none}
+.arrow{stroke:var(--ink);stroke-width:1.2;fill:none}
+.ahead{fill:var(--ink)}
+.furn{stroke:var(--muted);stroke-width:.9;fill:none}
+.hatch{stroke:var(--muted);stroke-width:.7}
+.voidx{stroke:var(--void);stroke-width:1;fill:none}
+.f-room{fill:var(--roomfill)} .f-wet{fill:var(--wet)} .f-outdoor{fill:var(--outdoor)}
+.f-core{fill:var(--core)} .f-store{fill:var(--store)} .f-plain{fill:var(--plain)}
+.f-void{fill:none}
+g.room:hover rect:first-child{stroke:var(--flag);stroke-width:1.4}
+.sec text{font-family:"IBM Plex Mono",monospace;fill:var(--ink);font-size:11px}
+.sec .slab{stroke:var(--ink);stroke-width:4}
+.sec .thin{stroke:var(--ink);stroke-width:1.2;fill:none}
+.sec .ghost{stroke:var(--muted);stroke-width:1;fill:none;stroke-dasharray:4 4}
+</style>
+
+<div class="wrap">
+<header class="page">
+  <div class="eyebrow">Stage 1 · Layout reconstruction · rev 3</div>
+  <h1>Layout Reconstruction</h1>
+  <div class="meta">Plot ≈ 39'-0½" × 80'-3" · front faces SE · GF +2'-0" / FF +13'-6" / Terrace +25'-0" · F-to-F 11'-6" · 21R @ 6.57" · walls 9" ext / 4½" int (measured)</div>
+</header>
+
+<p>Revision 3, with your measured answer sheet folded in. Bay chain corrected to <kbd class="dim">6'-3" / 12'-10½" / 10'-9½" / 6'-11½" / 10'-6" / 14'-1½" / 3'-0" / 15'-5½"</kbd>; the living room’s east wall is now a full-width <b>slider to a 4'-0" verandah</b>, the parents’ bay projects exactly 3'-0" to grid 8 with its own slider and bay window; columns are rectangular blocks in the wall thickness, including the <b>grid-A' row that carries the first floor over the whole car park</b>. The first floor is rebuilt from the sheet: master bedroom (13'-0" wide × 15'-10" deep) and closet ride out to the A' boundary line, the elder son’s suite gets its own toilet + dress strip along row A, and the front balcony splits into two offset segments around the dress/toilet block. The terrace now follows its actual stepped outline with the big skylight over the stair void.</p>
+
+<div class="legend">
+  <span><span class="sw" style="background:var(--ink)"></span>wall</span>
+  <span><span class="sw" style="background:var(--wet)"></span>toilet / dress</span>
+  <span><span class="sw" style="background:var(--core)"></span>stair · lift · mandir</span>
+  <span><span class="sw" style="background:var(--store)"></span>store / closet</span>
+  <span><span class="sw" style="background:var(--outdoor)"></span>outdoor</span>
+  <span><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" class="win"/></svg>window</span>
+  <span><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" class="slide"/></svg>sliding</span>
+  <span><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" class="openedge"/></svg>open edge</span>
+  <span><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" class="dashproj"/></svg>projection above</span>
+</div>
+
+<h2 id="ground">Ground Floor</h2>
+<div class="lvl">Lvl +2'-0" · walk / parking +1'-6" · verandah +2'-0" · deck flush +2'-0" (assumed)</div>
+<figure>
+  <div class="plan-wrap"><div id="gf"></div></div>
+  <figcaption>Ground floor — living room opens to the 4'-0" verandah through a full-width slider; parents’ bay projects 3'-0" to grid 8 with slider + bay window; A'-row columns along the parking edge carry the floor above.</figcaption>
+</figure>
+<div id="gf-table"></div>
+
+<h2 id="first">First Floor</h2>
+<div class="lvl">Lvl +13'-6" · rear balcony planters at +14'-6"</div>
+<figure>
+  <div class="plan-wrap"><div id="ff"></div></div>
+  <figcaption>First floor — master bedroom and closet oversail the car park to the A' boundary; elder son’s suite with its own toilet + dress along row A; two offset 6'-0" balcony segments with the younger son’s dress/toilet block between them on the front line.</figcaption>
+</figure>
+<div id="ff-table"></div>
+
+<h2 id="terrace">Terrace</h2>
+<div class="lvl">Lvl +25'-0"</div>
+<figure>
+  <div class="plan-wrap"><div id="tr"></div></div>
+  <figcaption>Terrace — stepped outline as drawn: slab runs to the YS front wall at the north, out to the balcony line and down to A' over the master oversail, back to row B beside the yoga hall; big skylight over the stair void.</figcaption>
+</figure>
+<div id="tr-table"></div>
+
+<h2>Vertical stack</h2>
+<figure>
+  <div class="plan-wrap" style="padding:14px">
+  <svg class="sec" viewBox="0 0 820 300" role="img" aria-label="Schematic section: three levels at +2'-0&quot;, +13'-6&quot; and +25'-0&quot;; lift core rising through all floors; internal stair connecting ground to first only under the terrace skylight; external service stair at the rear-west corner rising to the terrace.">
+    <line x1="20" y1="268" x2="740" y2="268" class="thin"/>
+    <text x="600" y="284">grade ±0'-0"</text>
+    <line x1="90" y1="252" x2="700" y2="252" class="slab"/><text x="704" y="256">+2'-0"</text>
+    <line x1="90" y1="160" x2="700" y2="160" class="slab"/><text x="704" y="164">+13'-6"</text>
+    <line x1="90" y1="68"  x2="700" y2="68"  class="slab"/><text x="704" y="72">+25'-0"</text>
+    <line x1="90" y1="252" x2="90" y2="68" class="thin"/>
+    <line x1="700" y1="252" x2="700" y2="68" class="thin"/>
+    <line x1="90" y1="68" x2="90" y2="52" class="thin"/><line x1="700" y1="68" x2="700" y2="52" class="thin"/>
+    <line x1="86" y1="52" x2="94" y2="52" class="thin"/><line x1="696" y1="52" x2="704" y2="52" class="thin"/>
+    <rect x="120" y="20" width="120" height="48" class="thin"/><text x="180" y="48" text-anchor="middle">servant</text>
+    <rect x="260" y="14" width="150" height="54" class="thin"/><text x="335" y="44" text-anchor="middle">yoga hall</text>
+    <rect x="440" y="68" width="46" height="184" class="thin" fill="none"/>
+    <text x="463" y="120" text-anchor="middle">lift</text><text x="463" y="134" text-anchor="middle">4'×4'</text>
+    <polyline points="300,250 320,238 340,226 360,214 380,202 400,190 420,178 440,166" class="ghost"/>
+    <text x="352" y="246">internal stair G→1 (21R)</text>
+    <line x1="300" y1="160" x2="410" y2="160" class="ghost"/><text x="300" y="152">double-height void</text>
+    <line x1="412" y1="68" x2="440" y2="68" class="ghost"/>
+    <text x="416" y="60" text-anchor="end">skylight</text>
+    <polyline points="60,266 78,254 60,242 78,230 60,218 78,206 60,194 78,182 60,170 78,158 60,146 78,134 60,122 78,110 60,98 78,86 60,74" class="ghost"/>
+    <text x="10" y="292">external service stair G→1→T (rear-west corner)</text>
+    <line x1="726" y1="160" x2="726" y2="252" class="thin"/><text x="732" y="208">11'-6"</text>
+    <line x1="726" y1="68" x2="726" y2="160" class="thin"/><text x="732" y="116">11'-6"</text>
+  </svg></div>
+  <figcaption>Lift serves all three levels; the internal stair stops at the first floor under the terrace skylight; the terrace is reached by the external service stair.</figcaption>
+</figure>
+
+<h2>Decisions applied from your answers</h2>
+<ul class="resolved">
+  <li>Bay chain: FF/terrace values adopted; rear setback absorbs the ~3½" shortfall against the printed 80'-3".</li>
+  <li>Front faces <b>south-east</b>; parking side SW, rear NW.</li>
+  <li>Columns modeled as ~9" × 24" rectangles on wall centrelines, including the A' row at the parking edge.</li>
+  <li>Deck modeled <b>flush at +2'-0"</b> (dining slider, no steps drawn). 2'-9" = external stair flight width, 2'-3" = gap to the south wall — both used for the stair geometry.</li>
+  <li>+14'-6" tag = rear balcony planter level (1'-0" above FF slab) — modeled as planter-top height.</li>
+  <li>Skylight: one large rooflight over the stair void (grids 3–4½ at the F wall), as you confirmed.</li>
+  <li>Openings: sliders redrawn (living, parents, dining, both FF bedrooms, study); GF common toilet window moved to its south wall; parents’ bay window added. Defaults where unmarked: <b>sill 3'-0", head 7'-0"; doors 7'-0"; sliders full-height to 8'-0"</b>.</li>
+  <li>Utility door 2'-8" in the west wall, opening out toward the service stair.</li>
+</ul>
+
+<h2>Still open (won’t block Stage 2)</h2>
+<ol class="assume">
+<li><b>Architect items:</b> the 80'-3" total vs the 79'-11½" chain, and what the 3'-10" note by the bay actually dimensions.</li>
+<li><b>Dress ownership:</b> the 5'-7" × 12'-6" dress sits in the <b>elder son’s suite</b> per the linework (entered off his room, beside his toilet). Your brief filed it under the master, who has the closet + 12'-6" toilet instead. I’ve modeled it as drawn — <span class="q">say if the labels should swap</span>.</li>
+<li><b>Front balcony:</b> modeled as two offset 6'-0" segments (north on the YS face, south on the master face 3'-0" further out) with the dress/toilet block between — <span class="q">confirm there’s no continuous strip past the block</span>.</li>
+<li><b>Master toilet ↔ hall:</b> I read its door at the east end from the small lobby; the dress question above decides whether anything else connects there.</li>
+<li><b>Terrace south edge:</b> parapet on the row-B line between the yoga hall and the master roof; the strip beyond reads as a lower roof over the FF dress zone — modeled that way.</li>
+<li><b>Opening take-off:</b> happy to extract every door/window width off the linework to ½" before Stage 2 — say the word, otherwise I proceed with drawn positions and the defaults above.</li>
+</ol>
+
+<p style="margin-top:34px"><b>Next:</b> unless something above needs a swap, I start Stage 2 — the interactive three.js explorer built from this model.</p>
+</div>
+
+<script>
+(function(){
+const GX=[0,75,229.5,359,442.5,568.5,738,774,959.5];
+const GXL=['1','2','3','4','5','6','7','8',''];
+const GY=[0,91,123,164,260,339.5,390.5,459.5];
+const GYL=['F',"E'",'E','D','C','B','A',"A'"];
+
+function svgFloor(m){
+ let s='';
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+ for(let i=0;i<GX.length;i++){s+='<line class="gridline" x1="'+GX[i]+'" y1="-28" x2="'+GX[i]+'" y2="482"/>';
+  if(GXL[i])s+='<text class="gl" x="'+GX[i]+'" y="500" text-anchor="middle">'+GXL[i]+'</text>';}
+ for(let i=0;i<GY.length;i++){s+='<line class="gridline" x1="-24" y1="'+GY[i]+'" x2="985" y2="'+GY[i]+'"/>'+
+  '<text class="gl" x="-34" y="'+(GY[i]+4)+'" text-anchor="middle">'+GYL[i]+'</text>';}
+ if(m.plot)s+='<path class="openedge" d="M4,0 L961,0 L961,459.5 L26,459.5 Z"/>';
+ for(const r of m.rooms){
+  if(r[2]<=0)continue;
+  s+='<g class="room"><rect class="f-'+r[4]+'" x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" stroke="none"/>';
+  const cx=r[0]+r[2]/2, cy=r[1]+r[3]/2, small=r[2]<80||r[3]<58;
+  if(r[5]){
+   const rot=r[7]==='v'?' transform="rotate(-90 '+cx+' '+cy+')"':'';
+   s+='<g'+rot+'><text class="rname" x="'+cx+'" y="'+(cy-(r[6]?3:-4))+'" text-anchor="middle"'+(small?' font-size="10.5"':'')+'>'+esc(r[5])+'</text>';
+   if(r[6])s+='<text class="rdim" x="'+cx+'" y="'+(cy+11)+'" text-anchor="middle">'+esc(r[6])+'</text>';
+   s+='</g>';}
+  s+='<title>'+esc(r[5]||'')+(r[6]?' — '+r[6]:'')+'</title></g>';}
+ for(const v of (m.voids||[])){
+  s+='<rect class="voidx" x="'+v[0]+'" y="'+v[1]+'" width="'+v[2]+'" height="'+v[3]+'"/>'+
+     '<line class="voidx" x1="'+v[0]+'" y1="'+v[1]+'" x2="'+(v[0]+v[2])+'" y2="'+(v[1]+v[3])+'"/>'+
+     '<line class="voidx" x1="'+(v[0]+v[2])+'" y1="'+v[1]+'" x2="'+v[0]+'" y2="'+(v[1]+v[3])+'"/>';}
+ for(const st of (m.stairs||[])){
+  const[x,y,w,h,dir,n]=st;
+  for(let i=0;i<=n;i++){
+   if(dir==='h'){const tx=x+i*w/n;s+='<line class="tread" x1="'+tx+'" y1="'+y+'" x2="'+tx+'" y2="'+(y+h)+'"/>';}
+   else{const ty=y+i*h/n;s+='<line class="tread" x1="'+x+'" y1="'+ty+'" x2="'+(x+w)+'" y2="'+ty+'"/>';}}}
+ for(const a of (m.arrows||[])){
+  s+='<line class="arrow" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+a[2]+'" y2="'+a[3]+'"/>';
+  const ang=Math.atan2(a[3]-a[1],a[2]-a[0]);
+  const p=(t)=> (a[2]-9*Math.cos(ang-t))+','+(a[3]-9*Math.sin(ang-t));
+  s+='<polygon class="ahead" points="'+a[2]+','+a[3]+' '+p(.4)+' '+p(-.4)+'"/>';}
+ for(const w of m.walls){
+  s+='<line class="wall" x1="'+w[0]+'" y1="'+w[1]+'" x2="'+w[2]+'" y2="'+w[3]+'" stroke-width="'+(w[4]||4.5)+'"/>';}
+ for(const c of (m.cols||[])){
+  if(c[2]==='v')s+='<rect class="col" x="'+(c[0]-4.5)+'" y="'+(c[1]-12)+'" width="9" height="24"/>';
+  else s+='<rect class="col" x="'+(c[0]-12)+'" y="'+(c[1]-4.5)+'" width="24" height="9"/>';}
+ for(const o of (m.open||[])){s+='<line class="openedge" x1="'+o[0]+'" y1="'+o[1]+'" x2="'+o[2]+'" y2="'+o[3]+'"/>';}
+ for(const d of (m.proj||[])){s+='<rect class="dashproj" x="'+d[0]+'" y="'+d[1]+'" width="'+d[2]+'" height="'+d[3]+'"/>';}
+ for(const lr of (m.lowroof||[])){s+='<rect class="lowroof" x="'+lr[0]+'" y="'+lr[1]+'" width="'+lr[2]+'" height="'+lr[3]+'"/>';}
+ for(const wn of (m.wins||[])){
+  const hor=wn[1]===wn[3];
+  if(hor)s+='<rect class="winfill" x="'+wn[0]+'" y="'+(wn[1]-5)+'" width="'+(wn[2]-wn[0])+'" height="10" stroke="none"/>';
+  else s+='<rect class="winfill" x="'+(wn[0]-5)+'" y="'+wn[1]+'" width="10" height="'+(wn[3]-wn[1])+'" stroke="none"/>';
+  s+='<line class="win" x1="'+wn[0]+'" y1="'+wn[1]+'" x2="'+wn[2]+'" y2="'+wn[3]+'"/>';
+  if(hor){s+='<line class="win" x1="'+wn[0]+'" y1="'+(wn[1]-4)+'" x2="'+wn[2]+'" y2="'+(wn[3]-4)+'"/><line class="win" x1="'+wn[0]+'" y1="'+(wn[1]+4)+'" x2="'+wn[2]+'" y2="'+(wn[3]+4)+'"/>';}
+  else{s+='<line class="win" x1="'+(wn[0]-4)+'" y1="'+wn[1]+'" x2="'+(wn[2]-4)+'" y2="'+wn[3]+'"/><line class="win" x1="'+(wn[0]+4)+'" y1="'+wn[1]+'" x2="'+(wn[2]+4)+'" y2="'+wn[3]+'"/>';}}
+ for(const sl of (m.slides||[])){
+  const hor=sl[1]===sl[3];
+  if(hor)s+='<rect class="winfill" x="'+sl[0]+'" y="'+(sl[1]-5)+'" width="'+(sl[2]-sl[0])+'" height="10" stroke="none"/>';
+  else s+='<rect class="winfill" x="'+(sl[0]-5)+'" y="'+sl[1]+'" width="10" height="'+(sl[3]-sl[1])+'" stroke="none"/>';
+  const mx=(sl[0]+sl[2])/2,my=(sl[1]+sl[3])/2;
+  if(hor)s+='<line class="slide" x1="'+sl[0]+'" y1="'+(sl[1]-2.5)+'" x2="'+mx+'" y2="'+(my-2.5)+'"/><line class="slide" x1="'+mx+'" y1="'+(my+2.5)+'" x2="'+sl[2]+'" y2="'+(sl[3]+2.5)+'"/>';
+  else s+='<line class="slide" x1="'+(sl[0]-2.5)+'" y1="'+sl[1]+'" x2="'+(mx-2.5)+'" y2="'+my+'"/><line class="slide" x1="'+(mx+2.5)+'" y1="'+my+'" x2="'+(sl[2]+2.5)+'" y2="'+sl[3]+'"/>';}
+ for(const d of (m.doors||[])){
+  const[hx,hy,tx,ty,sx,sy]=d;const r=Math.hypot(tx-hx,ty-hy);
+  const cw=((tx-hx)*(sy-hy)-(ty-hy)*(sx-hx))>0?1:0;
+  s+='<line class="door" x1="'+hx+'" y1="'+hy+'" x2="'+tx+'" y2="'+ty+'"/>';
+  s+='<path class="doorarc" d="M'+tx+','+ty+' A'+r+','+r+' 0 0 '+cw+' '+sx+','+sy+'"/>';}
+ for(const g of (m.gaps||[])){
+  s+='<line x1="'+g[0]+'" y1="'+g[1]+'" x2="'+g[2]+'" y2="'+g[3]+'" stroke="var(--panel)" stroke-width="'+(g[4]||7)+'"/>';}
+ for(const f of (m.furn||[])){
+  s+='<rect class="furn" x="'+f[0]+'" y="'+f[1]+'" width="'+f[2]+'" height="'+f[3]+'"/>';
+  if(f[5]==='x'){for(let i=1;i<Math.floor(f[2]/10);i++)s+='<line class="hatch" x1="'+(f[0]+i*10)+'" y1="'+f[1]+'" x2="'+(f[0]+i*10-6)+'" y2="'+(f[1]+f[3])+'"/>';}
+  if(f[5]==='y'){for(let i=1;i<Math.floor(f[3]/10);i++)s+='<line class="hatch" x1="'+f[0]+'" y1="'+(f[1]+i*10)+'" x2="'+(f[0]+f[2])+'" y2="'+(f[1]+i*10-6)+'"/>';}
+  if(f[4]){const fx=f[0]+f[2]/2,fy=f[1]+f[3]/2+3;
+   const rot=f[3]>f[2]*1.6?' transform="rotate(-90 '+fx+' '+(fy-3)+')"':'';
+   s+='<text class="rarea"'+rot+' x="'+fx+'" y="'+fy+'" text-anchor="middle">'+esc(f[4])+'</text>';}}
+ for(const t of (m.texts||[])){
+  const rot=t[4]==='v'?' transform="rotate(-90 '+t[0]+' '+t[1]+')"':'';
+  s+='<text class="'+(t[3]||'ann')+'"'+rot+' x="'+t[0]+'" y="'+t[1]+'" text-anchor="middle">'+esc(t[2])+'</text>';}
+ if(m.extra)s+=m.extra;
+ s+='<g><line class="arrow" x1="760" y1="497" x2="880" y2="497"/><line class="arrow" x1="760" y1="491" x2="760" y2="503"/><line class="arrow" x1="880" y1="491" x2="880" y2="503"/><text class="gl" x="820" y="490" text-anchor="middle">10\'-0&quot;</text></g>';
+ return '<svg class="svgroot" viewBox="-52 -34 1058 546" role="img" aria-label="'+esc(m.aria)+'">'+s+'</svg>';
+}
+
+/* ---------------- GROUND FLOOR ---------------- */
+const GF={
+ plot:true,
+ aria:"Ground floor plan: guest toilet annex past the kitchen wall, stair wrapping the double-height lounge void, portrait dining bay, foyer and sideways toilet under the lift, parents' block ending at row B with parking in front, living room slider to a four-foot verandah, parents' bay projecting to grid 8.",
+ rooms:[
+  [0,126,70.5,333.5,'outdoor','Rear setback','','v'],
+  [745.5,0,45,163.5,'outdoor','Verandah',"4'-0\" · +2'-0\"",'v'],
+  [790.5,0,166.5,255,'outdoor','Lawn','','v'],
+  [782,255,175,135.5,'outdoor','Drive',"Lvl +1'-6\""],
+  [441,344,516,115.5,'outdoor','Parking · 3 cars',"Lvl +1'-6\""],
+  [212,395,145,64.5,'outdoor','Deck','flush +2\'-0" (assumed)'],
+  [358,319,83,79,'outdoor','Side entry',"+2'-0\""],
+  [8,4.5,63,113.5,'wet','Toilet','9\'-6" × 5\'-10"','v'],
+  [79.5,4.5,150,163.75,'room','Guest Bedroom','13\'-9" × 12\'-6"','v'],
+  [79.5,170.5,148,141,'room','Kitchen','11\'-6" × 12\'-6"'],
+  [79.5,316,116.5,70,'wet','Utility','5\'-9" × 10\'-6"'],
+  [202,316,25,70,'store','','','v'],
+  [233.75,183,119.75,203,'room','Dining Area','16\'-11" × 10\'-0"','v'],
+  [238,137,198,46,'plain','Lounge','(double height)'],
+  [262,45,138,90,'plain','',''],
+  [358,166,83,151,'room','Foyer','8\'-4" × 6\'-3"','v'],
+  [496,166,76,98,'plain','',''],
+  [441,4.5,66,91,'core','Mandir','5\'-6" × 7\'-7"','v'],
+  [511.5,4.5,225,157.25,'room','Living Room','13\'-3" × 18\'-4"'],
+  [571.75,168.25,203.75,167,'room',"Parents' Bedroom",'13\'-10" × 16\'-9"'],
+  [443.5,268,120.75,69.5,'wet','Toilet','5\'-10" × 9\'-6"'],
+  [447,211,47,48,'core','Lift',''],
+  [28,344,47,115.5,'core','','']
+ ],
+ walls:[
+  [4,0,745.5,0,9],
+  [4,0,12,122,9],[10,122,75,122,9],
+  [75,-4.5,75,395,9],
+  [741,0,741,168,9],[741,164,780,164,9],
+  [777.75,164,777.75,344,9],
+  [439,339.5,782,339.5,9],
+  [70.5,390.5,362,390.5,9],
+  [358,317,443.5,317,9],
+  [229.5,0,229.5,390.5],
+  [75,168.25,229.5,168.25],
+  [75,313.75,229.5,313.75],
+  [199.75,316,199.75,390.5],
+  [356,166,356,317,3],
+  [441.25,166,441.25,268],
+  [441.25,265.75,566.5,265.75],[566.5,164,566.5,341.75],
+  [441,4.5,441,100],[509.75,0,509.75,100],[441,95.5,478,95.5],
+  [511.5,164,741,164],
+  [444.75,208.75,496.25,208.75],[444.75,261.25,496.25,261.25],
+  [444.75,208.75,444.75,261.25],[496.25,208.75,496.25,261.25]
+ ],
+ gaps:[
+  [75,80,75,116,11],[229.5,106,229.5,142,7],[75,340,75,372,11],
+  [229.5,220,229.5,264,7],[170,313.75,206,313.75,7],
+  [566.5,180,566.5,216,7],[460,265.75,496,265.75,7],
+  [370,317,406,317,11],[496.25,222,496.25,250,7],
+  [441.25,180,441.25,212,7]
+ ],
+ doors:[
+  [75,116,75,80,39,116],[229.5,106,265.5,106,229.5,142],
+  [75,340,43,340,75,372],[566.5,180,602.5,180,566.5,216],
+  [496,265.75,460,265.75,496,301.75],[370,317,370,281,406,317],
+  [957,296,921,296,957,260]
+ ],
+ wins:[
+  [746,164,772,164],
+  [75,190,75,255],[20,0,58,0],[110,0,200,0],
+  [82,390.5,160,390.5],[478,339.5,528,339.5]
+ ],
+ slides:[[248,390.5,340,390.5],[741,16,741,152],[777.75,210,777.75,320]],
+ open:[[509.75,100,509.75,164],[233.5,183,353.5,183],[358,163,438,163],[496.25,164,566.5,164]],
+ proj:[[441,344,153,100],[517,395,262,60]],
+ stairs:[[238,45,24,79,'v',7],[262,8,138,37,'h',13],[400,45,36,55,'v',5],[80,398,120,26,'h',9],[80,430,120,26,'h',9],[32,348,40,44,'v',4]],
+ arrows:[[250,116,250,58],[270,27,390,27],[418,52,418,92],[190,410,90,410],[90,442,190,442]],
+ voids:[[447,211,47,48],[14,124,42,20]],
+ cols:[[229.5,0],[441,0],[511,0],[736.5,0],[441,164],[511,164],[736.5,164],[441,339.5],[566,339.5],[736.5,339.5],[777,339.5],[229.5,390.5],[357.5,390.5],[75,0],[75,168,'v'],[75,314,'v'],[560,459.5],[680,459.5],[770,459.5]],
+ furn:[
+  [212,10,16,90,'wr','y'],
+  [85,148,90,16,'tv unit'],[180,148,45,16,'dresser'],
+  [85,265,60,31,'pantry'],[148,265,26,31,'fr.'],
+  [92,348,62,30,'wash'],[258,225,72,120,'dining · 8'],
+  [576,172,24,110,'wr','y'],[500,214,45,44,'dresser'],
+  [360,170,12,60,'','y'],
+  [612,168,88,14,'tv unit'],[706,168,66,22,'storage'],
+  [530,18,80,40,'sofa'],[655,55,60,90,'sofa'],[280,70,80,50,'sofa']
+ ],
+ texts:[
+  [320,-14,'stair up · 21R · wraps the double-height void · lands beside lift','ann'],
+  [250,130,'UP','gl'],
+  [368,200,'shoe rack','rarea','v'],
+  [214,352,'storage','rarea','v'],
+  [660,470,'gate + door bell →','ann'],[905,330,'main gate','ann'],
+  [52,410,'service stair','ann','v'],
+  [500,336,'projection above','ann'],[648,412,'FF oversails to A′ (cols below)','ann'],
+  [815,120,"3'-10\" strip",'rarea'],
+  [40,478,"Lvl +2'-0\"",'lvltxt']
+ ]
+};
+
+/* ---------------- FIRST FLOOR ---------------- */
+const FF={
+ aria:"First floor plan rebuilt from the sheet: study and elder son's suite with its own toilet and dress strip at the rear, wrap-around stair with cut-out, lounge wrapping the void, lift core, master bedroom and walk-in closet oversailing the car park to the A-prime boundary, younger son's suite with dress and toilet block on the front line between two offset balcony segments, rear planter balcony at +14'-6&quot;.",
+ rooms:[
+  [0,0,75,271,'outdoor','Balcony',"planters +14'-6\"",'v'],
+  [741.5,0,72,169,'outdoor','Balcony',"6'-0\"",'v'],
+  [778.5,262,72,197.5,'outdoor','Balcony',"6'-0\"",'v'],
+  [79.5,4.5,165,150,'room','Study','13\'-9" × 12\'-6"'],
+  [79.5,193,151,190,'room','',''],
+  [153,185,76,120,'room',"Elder Son's Bedroom",'12\'-7" × 16\'-1"','v'],
+  [79.5,319,116.75,67,'wet','Toilet','5\'-7" × 10\'-0"'],
+  [204.5,319,147.5,67,'wet','Dress','5\'-7" × 12\'-6"'],
+  [233,4.5,208,132,'plain','',''],
+  [235,139,204,98,'plain','Lounge','14\'-1" × 17\'-4" (irregular)'],
+  [235,239,101.5,20,'plain','',''],
+  [443,4.5,123,86,'store','Store','10\'-1" × 7\'-2"'],
+  [443,97,125,69,'plain','',''],
+  [532.75,97,37.75,163,'plain','',''],
+  [574.75,4.5,160,164,'room',"Younger Son's Bedroom",'13\'-4" × 13\'-9"'],
+  [578,174.75,82,83,'wet','Dress','7\'-2" × 7\'-0"'],
+  [668.25,174.75,101.5,83,'wet','Toilet','7\'-2" × 9\'-4"'],
+  [447,211,47,48,'core','Lift',''],
+  [498.5,211,29.5,48,'store','Stg','','v'],
+  [285,266,69.5,70,'store','Store','5\'-10" × 6\'-4"'],
+  [368.25,266,145.75,70,'wet','Toilet · Master','5\'-10" × 12\'-6"'],
+  [522.75,266,90,75,'plain','',''],
+  [356.75,345.75,156,42,'plain','',''],
+  [521.5,350,90,105.5,'store','Closet','9\'-1" × 7\'-9"','v'],
+  [620.25,266.5,151.25,189,'room','Master Bedroom','15\'-10" × 13\'-0"']
+ ],
+ walls:[
+  [75,-4.5,75,395,9],
+  [70.5,0,741.5,0,9],
+  [737,0,737,170.75,9],
+  [733,168.25,778.5,168.25,9],
+  [774,166,774,464,9],
+  [70.5,390.5,519.25,390.5,9],
+  [517,390.5,517,464,9],
+  [512.75,459.5,778.5,459.5,9],
+  [246.75,0,246.75,159.25],
+  [75,159.25,246.75,159.25],
+  [75,191,232.75,191],
+  [232.75,191,232.75,321.25],
+  [75,316.75,198.25,316.75],
+  [198.25,316.75,198.25,390.5],
+  [200.25,316.75,354.5,316.75],
+  [354.5,316.75,354.5,390.5],
+  [441,0,441,92.75],
+  [441,92.75,570.5,92.75],
+  [570.5,0,570.5,170.75],
+  [568.25,170.75,774,170.75],
+  [664.25,170.75,664.25,262],
+  [574,262,774,262],
+  [615.75,262,615.75,464],
+  [517,345.75,615.75,345.75],
+  [280.75,261.75,516,261.75],
+  [516,261.75,516,341.25],
+  [359,261.75,359,341.25],
+  [280.75,261.75,280.75,341.25],
+  [280.75,341.25,516,341.25],
+  [444.75,208.75,530.25,208.75],[444.75,261.25,530.25,261.25],
+  [444.75,208.75,444.75,261.25],[496.25,208.75,496.25,261.25],
+  [530.25,208.75,530.25,261.25]
+ ],
+ gaps:[
+  [200,191,236,191,7],
+  [152,316.75,188,316.75,7],[208,316.75,244,316.75,7],
+  [246.75,95,246.75,150,7],
+  [528,92.75,564,92.75,7],[570.5,95,570.5,131,7],
+  [592,170.75,628,170.75,7],[676,170.75,712,170.75,7],
+  [316,261.75,352,261.75,7],[516,276,516,312,7],
+  [530.25,222,530.25,250,7],
+  [521,345.75,557,345.75,7],[615.75,280,615.75,316,7]
+ ],
+ doors:[
+  [236,191,200,191,236,155],
+  [188,316.75,152,316.75,188,352.75],[244,316.75,208,316.75,244,352.75],
+  [564,92.75,528,92.75,564,128.75],[570.5,131,570.5,95,606.5,131],
+  [592,170.75,628,170.75,592,206.75],[712,170.75,676,170.75,712,206.75],
+  [352,261.75,316,261.75,352,225.75],[516,312,516,276,480,312],
+  [530.25,250,530.25,222,558.25,250],
+  [521,345.75,521,381.75,557,345.75],[615.75,280,651.75,280,615.75,316]
+ ],
+ wins:[
+  [75,40,75,110],[75,220,75,300],
+  [100,390.5,170,390.5],[240,390.5,330,390.5],
+  [610,0,700,0],[650,459.5,740,459.5]
+ ],
+ slides:[[246.75,95,246.75,150],[737,60,737,140],[774,330,774,420]],
+ open:[[813.5,0,813.5,169],[850.5,262,850.5,459.5],[0,0,0,271],[441,92.75,441,139]],
+ stairs:[[238,45,24,79,'v',7],[262,8,138,37,'h',13],[400,45,36,55,'v',5],[80,398,120,26,'h',9],[80,430,120,26,'h',9],[32,348,40,44,'v',4]],
+ arrows:[[390,27,270,27],[250,58,250,116],[90,410,190,410],[190,442,90,442]],
+ voids:[[233,4.5,208,132],[447,211,47,48],[2,120,44,26],[2,168,44,100]],
+ cols:[[229.5,0],[359,0],[442.5,0],[568.5,0],[737,0],[229.5,390.5],[359,390.5],[560,459.5],[680,459.5],[770,459.5],[75,0],[75,191,'v'],[75,317,'v'],[774,262,'v'],[774,459.5]],
+ furn:[
+  [82,144,150,12,'book storage'],[82,178,148,12,'tv unit'],
+  [341,244,65,14,'wall unit'],[600,155,90,13,'tv unit'],
+  [630,270,110,13,'tv unit'],
+  [208,352,140,30,'wardrobe','x'],
+  [524,354,24,98,'','y'],[586,354,24,98,'','y'],
+  [580,225,78,28,'wardrobe','x'],
+  [648,370,80,60,'bed'],[130,40,70,44,'desk'],
+  [614,30,80,55,'bed'],[85,230,60,72,'bed']
+ ],
+ texts:[
+  [331,60,'cut-out in slab','ann'],[331,76,'skylight above','ann'],
+  [250,130,'DN','gl'],
+  [592,66,'study nook','ann','v'],
+  [37,300,"planters · Lvl +14'-6\"",'ann','v'],
+  [52,410,'service stair','ann','v'],
+  [700,472,'south wall on A′ over the car park','ann'],
+  [40,478,"Lvl +13'-6\"",'lvltxt']
+ ]
+};
+
+/* ---------------- TERRACE ---------------- */
+const TR={
+ aria:"Terrace plan with stepped outline: servant's room and annex toilet at the rear-north, kitchen slab inside, big skylight over the stair void, yoga hall between the balcony strip and grid 4, terrace toilet and service stair head at the south-west, open terrace running to the YS front wall, out to the balcony line and down to A-prime over the master oversail.",
+ rooms:[
+  [0,85,75,250,'outdoor','Balcony','','v'],
+  [5,4.5,65.5,80.5,'wet','Toilet','6\'-3" × 5\'-6"'],
+  [79.5,4.5,158.5,155,'room',"Servant's Room",'13\'-9" × 12\'-1"'],
+  [147,169,217,203.5,'room','Yoga Hall','18\'-1" × 16\'-7"'],
+  [75,335,75,42,'wet','Toilet','~4\'-3" × 6\'-5"'],
+  [30,340,40,115,'core','',''],
+  [241,4.5,496,160,'outdoor','Open Terrace',"Lvl +25'-0\""],
+  [368.5,169,480.5,168,'outdoor','',''],
+  [514.75,341,334.25,114.5,'outdoor','','']
+ ],
+ walls:[
+  [4,0,741.5,0,9],
+  [4,0,10,87,9],[8,85,75,85,9],
+  [75,0,75,166.75,9],
+  [242.25,0,242.25,161.5,9],
+  [75,159.25,242.25,159.25,9],
+  [147,166.75,364,166.75,9],
+  [147,166.75,147,375,9],
+  [364,166.75,364,375,9],
+  [147,372.75,364,372.75,9],
+  [75,332.75,150,332.75],
+  [150,332.75,150,379.25],
+  [70.5,379.25,152.25,379.25],
+  [70.5,332.75,70.5,379.25]
+ ],
+ gaps:[
+  [242.25,122,242.25,158,11],[75,24,75,60,11],
+  [147,235,147,300,11],[108,332.75,144,332.75,7],
+  [364,210,364,330,11]
+ ],
+ doors:[
+  [242.25,158,242.25,122,278.25,158],[75,24,111,24,75,60],
+  [147,235,183,235,147,271],[147,300,183,300,147,264],
+  [144,332.75,108,332.75,144,296.75]
+ ],
+ wins:[],
+ slides:[[364,210,364,330]],
+ open:[],
+ stairs:[[34,344,36,111,'v',9]],
+ arrows:[[52,360,52,440]],
+ voids:[[244,8,194,128],[25,215,92,120],[535,346,45,14],[588,346,22,14]],
+ lowroof:[[737,4,108,158],[368.5,345,142,48]],
+ cols:[[242,0],[442.5,0],[568.5,0],[737,0],[147,166.75],[255,166.75],[364,166.75],[147,372.75],[255,372.75],[364,372.75],[774,459.5],[560,459.5]],
+ furn:[
+  [124,6,26,26,'fr.'],[152,6,84,18,'kitchen slab'],[86,6,34,18,''],
+  [95,95,60,48,'bed']
+ ],
+ texts:[
+  [341,72,'skylight over stair void','ann'],
+  [345,110,'stub col.','ann'],
+  [404,270,'sliding door','ann','v'],
+  [560,10,'parapet','rarea'],
+  [791,90,'roof over balcony (lower)','rarea','v'],
+  [440,366,'lower roof','rarea'],
+  [560,338,'vents / skylights (assumed)','ann'],
+  [120,472,'service stair arrives · DN','ann'],
+  [300,472,"Lvl +25'-0\"",'lvltxt'],
+  [660,400,'terrace over master oversail (to A′)','rarea']
+ ],
+ extra:'<path class="parapet" d="M4,0 H737 V169 H849 V459.5 H514.75 V341 H368.5 V375 H150 V379.25 H75 V335 H4 Z" fill="none"/>'
+};
+
+function mount(id,model){document.getElementById(id).innerHTML=svgFloor(model);}
+mount('gf',GF);mount('ff',FF);mount('tr',TR);
+
+function schedule(id,rows){
+ let h='<table><thead><tr><th>Room</th><th>Marked size</th><th>Area (from marked size)</th></tr></thead><tbody>';
+ for(const r of rows){h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+' sq ft</td></tr>';}
+ document.getElementById(id).innerHTML=h+'</tbody></table>';
+}
+schedule('gf-table',[
+ ['Living Room','13\'-3" × 18\'-4"','243'],['Dining Area','16\'-11" × 10\'-0"','169'],
+ ['Kitchen','11\'-6" × 12\'-6"','144'],['Guest Bedroom','13\'-9" × 12\'-6"','172'],
+ ['Guest Toilet','9\'-6" × 5\'-10"','55'],["Parents' Bedroom",'13\'-10" × 16\'-9"','232'],
+ ["Parents' Toilet",'5\'-10" × 9\'-6"','55'],['Foyer','8\'-4" × 6\'-3"','52'],
+ ['Mandir','7\'-7" × 5\'-6"','42'],['Utility','5\'-9" × 10\'-6"','60']
+]);
+schedule('ff-table',[
+ ['Master Bedroom','15\'-10" × 13\'-0"','206'],['Master Closet','9\'-1" × 7\'-9"','70'],
+ ['Master Toilet','5\'-10" × 12\'-6"','73'],['Dress (elder suite, as drawn — Q2)','5\'-7" × 12\'-6"','70'],
+ ["Younger Son's Bedroom",'13\'-4" × 13\'-9"','183'],["Younger Son's Dress",'7\'-2" × 7\'-0"','50'],
+ ["Younger Son's Toilet",'7\'-2" × 9\'-4"','67'],["Elder Son's Bedroom",'12\'-7" × 16\'-1"','202'],
+ ["Elder Son's Toilet",'5\'-7" × 10\'-0"','56'],['Study','13\'-9" × 12\'-6"','172'],
+ ['Lounge','14\'-1" × 17\'-4"','244'],['Store (north)','10\'-1" × 7\'-2"','72'],
+ ['Store (small)','5\'-10" × 6\'-4"','37']
+]);
+schedule('tr-table',[
+ ['Yoga Hall','18\'-1" × 16\'-7"','300'],["Servant's Room",'13\'-9" × 12\'-1"','166 (gross)'],
+ ["Servant's Toilet",'6\'-3" × 5\'-6"','34']
+]);
+})();
+</script>

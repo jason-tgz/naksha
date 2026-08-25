@@ -1,0 +1,69 @@
+Naksha
+======
+
+This repository contains two different things under two different terms.
+
+--------------------------------------------------------------------------
+1. SOFTWARE AND METHOD - MIT
+--------------------------------------------------------------------------
+
+The source code, the build method, and the documentation describing it:
+
+    src/components/     src/lib/        src/textures.js
+    src/App.jsx         src/store.js    src/styles.css
+    src/data/model.js   src/data/site.js
+    tools/              skills/         vite.config.js
+    README.md           WORKFLOW.md
+
+MIT License
+
+Copyright (c) 2026 P4R1H
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------
+2. THE BUILDING DESIGN AND PLAN DATA - ALL RIGHTS RESERVED
+--------------------------------------------------------------------------
+
+The following describe a specific private residence and its architectural
+design. They are included so the software has a working example and so the
+method can be followed end to end. They are NOT licensed for reuse.
+
+    src/data/floors.js              the plan: walls, openings, rooms, slabs
+    src/data/roomLayout.js          furniture arrangement
+    src/data/roomSchedule.js        the architect's figured dimensions
+    src/data/defaultArrangement.js  resolved furniture positions
+    src/data/facades.js             elevation schemes for this building
+    src/data/enhancements.js        proposed changes to this building
+    src/data/tour.js                camera path over this building
+    public/sheets/                  redacted scans of the drawings
+    public/plans.html               reconstructed drawing set
+
+Copyright (c) 2026 P4R1H. All rights reserved.
+
+You may read these files, run them, and study how they are structured. You may
+not copy, adapt, redistribute or build from the design they describe, in whole
+or in part, whether as a building, a model, a drawing or a derivative dataset.
+
+The underlying architectural design is the work of the project architects and
+remains theirs. Nothing here grants any right in it.
+
+To use this software for a different building, replace these files with your
+own plan data. Everything under section 1 is written to make that the only
+change required.

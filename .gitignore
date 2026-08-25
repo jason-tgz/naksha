@@ -1,0 +1,33 @@
+node_modules/
+dist/
+.vite/
+*.log
+
+# ---------------------------------------------------------------------------
+# NEVER COMMIT. The architect's original documents carry their names, their
+# office address and a personal mobile number in the title block. The redacted
+# copies in public/sheets/*-redacted.jpg are what the app actually loads.
+# ---------------------------------------------------------------------------
+plans/
+*.pdf
+
+# The originals live here. Ignore the WHOLE directory, not individual paths:
+# path-specific rules stop matching the moment a file is moved, which is
+# exactly how these once got committed.
+private/
+
+# Belt and braces: any un-redacted scan, wherever it ends up.
+**/sheets/g.jpg
+**/sheets/f.jpg
+**/sheets/t.jpg
+
+# Superseded single-file prototype: embeds the plan AND the architects' block.
+explorer.html
+
+# Private review notes pinned in the 3D view.
+comments.json
+underlay-calibration.json
+
+# Local scratch
+shots/
+*.skill

@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>schedule check</title>
+<body style="font:12px Consolas,monospace">
+<pre id="out">running…</pre>
+<script type="module">
+  import { validateSchedule } from '/src/lib/validateSchedule.js';
+  import { validateGeometry, FLOORS, STAIRS } from '/src/data/floors.js';
+  import { validateArrangement, DEFAULT_ARRANGEMENT } from '/src/data/furniture.js';
+
+  const lines = [];
+  const log = (s) => lines.push(s);
+  validateSchedule(log);
+  log('');
+  validateGeometry(log);
+  log('');
+  validateArrangement(DEFAULT_ARRANGEMENT, FLOORS, STAIRS, log);
+  document.getElementById('out').textContent = lines.join('\n') || 'all clean';
+  document.title = 'DONE';
+</script>
+</body>
