@@ -1,6 +1,6 @@
 ---
 name: threejs-architecture
-description: Use when building an architectural or floor-plan visualisation in three.js and react-three-fiber - walls from centrelines, plan data to geometry, daylight studies, first-person and orbit navigation, and recording the canvas to video. Covers the conventions to settle before writing code and the failure modes that produce silently wrong output.
+description: Use when building an architectural or floor-plan visualisation in three.js or react-three-fiber: turning a building plan into 3D geometry, walls from centrelines, mitred junctions, procedural materials, sun and shadow studies, orbit and first-person navigation, or recording a WebGL canvas to video. Covers the conventions to settle before writing code and the failure modes that render silently wrong output. Not for general three.js work unrelated to buildings, and not for CAD or BIM file formats.
 ---
 
 # Architectural visualisation in three.js

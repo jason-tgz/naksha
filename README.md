@@ -1,6 +1,6 @@
 # Naksha
 
-*नक़्शा — Hindi for the plan.* This turns one into somewhere you can walk.
+*Hindi for the plan.* (Dutch speakers will be pleased.)
 
 Architectural floor plans rendered as a navigable 3D model in the browser, with
 a real solar model, dimension checking, and the original drawing available as
@@ -67,7 +67,7 @@ These hold throughout. Breaking one breaks something else.
 | `src/lib/` | wall solver, extrusion, layout resolution | [README](src/lib/README.md) |
 | `src/components/` | three.js scene and the control panel | |
 | `tools/` | validation scripts and headless capture | [README](tools/README.md) |
-| `skills/` | the three.js skill this was built from | [SKILL](skills/threejs-architecture/SKILL.md) |
+| `skills/` | three transferable skills written from this build | [README](skills/README.md) |
 | `public/sheets/` | redacted scans, for the drawing overlay | |
 
 ## Features

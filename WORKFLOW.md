@@ -139,6 +139,9 @@ Three reasons the split pays:
   transcription conflict, one is wrong, and finding out which is how errors
   surface at all.
 
+[`skills/plan-to-data`](skills/plan-to-data/SKILL.md) covers what to ask the
+reader for, in what order, and how to encode the answers.
+
 ### On automating extraction
 
 Thresholding the scan, detecting long dark runs and matching them against the
@@ -193,6 +196,9 @@ is that document, written from this build. It covers renderer setup, geometry
 generation, the wall-solver approach, lighting and daylight, navigation,
 recording, and the failure modes that produce silently wrong output. Copy it
 into `.claude/skills/` and start from it.
+
+Two more skills sit beside it, and
+[`skills/README.md`](skills/README.md) says which to reach for when.
 
 Without something like it, early sessions are spent correcting scene-graph
 boilerplate rather than building. The original was researched and written by a
@@ -422,7 +428,7 @@ the building lives in `data/`.
 | `src/components/` | three.js scene and the control panel | |
 | `src/textures.js` | every material, generated at runtime | |
 | `tools/` | validation scripts and headless capture | [README](tools/README.md) |
-| `skills/` | the three.js skill this was built from | |
+| `skills/` | three transferable skills written from this build | [README](skills/README.md) |
 | `public/sheets/` | redacted scans, for the drawing overlay | |
 
 ### Why data is separate
@@ -497,6 +503,11 @@ is edited far more often than the code that consumes it.
 ---
 
 ## The comment loop
+
+Written up as a skill in
+[`skills/spatial-feedback-loop`](skills/spatial-feedback-loop/SKILL.md), which
+also carries the prompting patterns below and applies to any visual work, not
+just buildings.
 
 Prose is a poor encoding for geometry. The highest-leverage piece of tooling in
 this project is about thirty lines of dev-server middleware that lets the
