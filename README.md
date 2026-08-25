@@ -1,6 +1,6 @@
 # Naksha
 
-*Hindi for the plan.* (Dutch speakers will be pleased.)
+*Hindi for the plan.* (Dutch will be pleased.)
 
 Architectural floor plans rendered as a navigable 3D model in the browser, with
 a real solar model, dimension checking, and the original drawing available as
